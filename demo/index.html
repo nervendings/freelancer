@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreeLancer</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            background-image:
+                radial-gradient(circle at 5% 10%, rgba(30, 10, 60, 0.3) 0%, transparent 20%),
+                radial-gradient(circle at 95% 90%, rgba(20, 20, 80, 0.3) 0%, transparent 20%);
+        }
+        .music_button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            font-size: 14px;
+            background-color: rgba(79, 195, 247, 0.3);
+            color: white;
+            border: 1px solid #4fc3f7;
+            border-radius: 4px;
+            cursor: pointer;
+            z-index: 20;
+            transition: all 0.3s ease;
+        }
+
+        .music_button:hover {
+            background-color: rgba(79, 195, 247, 0.5);
+            box-shadow: 0 0 10px rgba(79, 195, 247, 0.7);
+        }
+
+        #game_container {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            border: 2px solid #4fc3f7;
+            box-shadow:
+                0 0 15px rgba(79, 195, 247, 0.7),
+                inset 0 0 20px rgba(79, 195, 247, 0.3);
+            overflow: hidden;
+            border-radius: 4px;
+        }
+
+        #game_canvas {
+            background-color: #000;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .background_effect {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background:
+                radial-gradient(ellipse at center, rgba(10, 10, 30, 0.9) 0%, rgba(5, 5, 15, 0.95) 100%),
+                repeating-linear-gradient(0deg, rgba(30, 30, 60, 0.1), rgba(30, 30, 60, 0.1) 1px, transparent 1px, transparent 20px),
+                repeating-linear-gradient(90deg, rgba(30, 30, 60, 0.1), rgba(30, 30, 60, 0.1) 1px, transparent 1px, transparent 20px);
+            color: white;
+            z-index: 10;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #4fc3f7;
+            text-shadow:
+                0 0 10px rgba(79, 195, 247, 0.8),
+                0 0 20px rgba(79, 195, 247, 0.6),
+                0 0 30px rgba(79, 195, 247, 0.4);
+            letter-spacing: 2px;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+
+        h2 {
+            font-size: 36px;
+            margin-bottom: 20px;
+            color: #4fc3f7;
+            text-shadow:
+                0 0 10px rgba(79, 195, 247, 0.8),
+                0 0 20px rgba(79, 195, 247, 0.6);
+            letter-spacing: 1px;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+
+        p {
+            font-size: 18px;
+            margin: 10px 0;
+            text-align: center;
+            max-width: 80%;
+            color: #e0e0e0;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+        }
+
+        .author_info {
+            position: absolute;
+            bottom: 20px;
+            font-size: 14px;
+            color: #aaa;
+            text-align: center;
+        }
+
+        button {
+            background:
+                linear-gradient(145deg, #1a3a5f, #0d1f33);
+            color: #4fc3f7;
+            border: 1px solid #4fc3f7;
+            padding: 15px 30px;
+            font-size: 20px;
+            margin: 20px 10px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            box-shadow:
+                0 0 10px rgba(79, 195, 247, 0.5),
+                inset 0 0 10px rgba(79, 195, 247, 0.3);
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            background:
+                linear-gradient(145deg, #2a5a8f, #1d3f63);
+            transform: translateY(-2px);
+            box-shadow:
+                0 0 15px rgba(79, 195, 247, 0.8),
+                inset 0 0 15px rgba(79, 195, 247, 0.5);
+        }
+
+        #score_display {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 24px;
+            color: #4fc3f7;
+            z-index: 5;
+            text-shadow:
+                0 0 5px rgba(79, 195, 247, 0.8),
+                0 0 10px rgba(79, 195, 247, 0.6);
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+
+        #pause_button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 16px;
+            padding: 8px 15px;
+            z-index: 5;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 4px;
+        }
+        .grid-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(30, 60, 90, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30, 60, 90, 0.1) 1px, transparent 1px);
+            background-size: 30px 30px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* 实体提示和图例样式 */
+        .entity_legend {
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid #4fc3f7;
+            border-radius: 4px;
+            padding: 15px 20px;
+            z-index: 5;
+            box-shadow: 0 0 10px rgba(79, 195, 247, 0.5);
+        }
+
+        .legend_title {
+            font-size: 16px;
+            color: #4fc3f7;
+            margin-bottom: 10px;
+            text-align: center;
+            font-weight: bold;
+            text-shadow: 0 0 5px rgba(79, 195, 247, 0.8);
+        }
+
+        .legend_items {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .legend_item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #e0e0e0;
+        }
+
+        .legend_icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+        }
+
+        .meteor_icon {
+            background: #8f8473;
+            box-shadow: 0 0 8px #ff9800;
+        }
+
+        .dormant_spore_icon {
+            background: #e91a1a;
+            box-shadow: 0 0 8px #4caf50;
+        }
+
+        .unstable_spore_icon {
+            background: #f79172;
+            box-shadow: 0 0 8px #e86942;
+            animation: pulse 1.5s infinite;
+        }
+
+        .mature_spore_icon {
+            background: #9c27b0;
+            box-shadow: 0 0 8px #9c27b0;
+        }
+        .boss_spore_icon {
+            background: #ff9838;
+            box-shadow: 0 0 30px #e5f964;
+            animation: pulse 0.75s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 0.7;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0.7;
+            }
+        }
+
+        .attack_note {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #aaa;
+            text-align: center;
+        }
+
+        .entity_legend {
+            margin-bottom: 20px;
+            position: relative;
+            bottom: auto;
+            left: auto;
+            transform: none;
+        }
+
+        #time_display {
+            position: absolute;
+            top: 60px;
+            left: 20px;
+            font-size: 24px;
+            color: #00ff88;
+            z-index: 5;
+            text-shadow:
+                0 0 5px rgba(0, 255, 136, 0.8),
+                0 0 10px rgba(0, 255, 136, 0.6);
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+
+        /* Boss击败界面样式 */
+        .boss_defeat_buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        #boss_defeat_screen h2 {
+            color: #ffd700;
+            text-shadow: 0 0 10px #ffd700;
+        }
+
+        /* 移除游戏容器的padding样式，因为图例现在只在开始菜单显示 */
+    </style>
+</head>
+
+<body>
+    <!-- 背景音乐元素 -->
+    <audio id="background_music" loop>
+        <source src="source/hero.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- 音效元素 -->
+    <audio id="shot_sound" preload="auto">
+        <source src="source/shut.wav">
+    </audio>
+
+    <audio id="big_shot_sound" preload="auto">
+        <source src="source/big_shut.wav">
+    </audio>
+
+    <audio id="crash_sound" preload="auto">
+        <source src="source/crash.wav">
+    </audio>
+
+    <audio id="get_bomb_sound" preload="auto">
+        <source src="source/get_bomb.wav">
+    </audio>
+
+    <audio id="dead_sound" preload="auto">
+        <source src="source/dead.wav">
+    </audio>
+
+    <!-- 时间暂停音效 -->
+    <audio id="time_stop_sound" preload="auto">
+        <source src="source/timestop.wav">
+    </audio>
+
+    <div id="game_container">
+        <!-- 网格背景 -->
+        <div class="grid_background" id="grid_background"></div>
+
+        <!-- 背景特效容器 -->
+        <div class="background_effect" id="background_effect"></div>
+
+        <canvas id="game_canvas" width="1080" height="720"></canvas>
+
+        <div id="score_display">得分: 0</div>
+        <div id="time_display">存活时间: 00:00</div>
+        <button id="pause_button">暂停</button>
+
+        <!-- 背景音乐控制按钮 -->
+        <button id="music_button" class="music_button">音乐: 关闭</button>
+
+        <!-- 开始菜单 -->
+        <div id="start_menu" class="screen">
+            <h2>自由枪骑兵 FreeLancer</h2>
+            <p>控制你的战机，在时空乱流中生存，击败外星母体，逃离外星世界！</p>
+
+            <!-- 实体提示和图例面板 -->
+            <div class="entity_legend">
+                <div class="legend_title">游戏实体说明</div>
+                <div class="legend_items">
+                    <div class="legend_item">
+                        <div class="legend_icon meteor_icon"></div>
+                        <span>结晶孢子 (用蓄力击碎)</span>
+                    </div>
+                    <div class="legend_item">
+                        <div class="legend_icon dormant_spore_icon"></div>
+                        <span>休眠孢子 (漂流过后会重新出现在顶部)</span>
+                    </div>
+                    <div class="legend_item">
+                        <div class="legend_icon unstable_spore_icon"></div>
+                        <span>活跃孢子 (跟踪战机)</span>
+                    </div>
+                    <div class="legend_item">
+                        <div class="legend_icon mature_spore_icon"></div>
+                        <span>变异孢子 (五点生命值，用蓄力击碎，掉落孢子血清)</span>
+                    </div>
+                    <div class="legend_item">
+                        <div class="legend_icon boss_spore_icon"></div>
+                        <span>孢子母舰 (30点生命值，召唤大量孢子)</span>
+                    </div>
+                </div>
+                <div class="attack_note">长按空格键可进行蓄力攻击</div>
+            </div>
+
+            <div style="margin-top: 5px;">
+                <button id="start_button">开始游戏</button>
+                <button id="instructions_button">游戏说明</button>
+            </div>
+            <div class="author_info">
+                <p>作者: Cruz cruzfeiyangpang@gmail.com</p>
+            </div>
+        </div>
+
+        <!-- 游戏说明 -->
+        <div id="instructions_screen" class="screen hidden">
+            <h2>游戏说明</h2>
+            <p>使用方向键或WASD控制战机移动</p>
+            <p>P暂停</p>
+            <p>按空格键发射子弹</p>
+            <p>按Q键发动时间暂停技能</p>
+            <p style="color: #888; font-style: italic;">想要无敌吗，问问魂斗罗吧！</p>
+            <button id="back_button">返回</button>
+        </div>
+
+        <!-- 暂停界面 -->
+        <div id="pause_screen" class="screen hidden">
+            <h2>游戏暂停</h2>
+            <button id="resume_button">继续游戏</button>
+            <button id="restart_button">重新开始</button>
+            <button id="menu_button">返回菜单</button>
+        </div>
+
+        <!-- 游戏结束界面 -->
+        <div id="game_over_screen" class="screen hidden">
+            <h2>游戏结束</h2>
+            <p> <span id="final_score">0</span></p>
+            <p>存活时间: <span id="final_time">00:00</span></p>
+            <button id="retry_button">重新开始</button>
+            <button id="menu_button2">返回菜单</button>
+        </div>
+
+        <!-- Boss击败后的特殊结束界面 -->
+        <div id="boss_defeat_screen" class="screen hidden">
+            <h2>恭喜！Boss已被击败！</h2>
+            <p>最终得分: <span id="boss_defeat_score">0</span></p>
+            <p>存活时间: <span id="boss_defeat_time">00:00</span></p>
+            <p>Boss剩余时间: <span id="boss_remaining_time">0</span>秒</p>
+            <div class="boss_defeat_buttons">
+                <button id="continue_button">无限模式！</button>
+                <button id="return_menu_button">返回菜单</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+
+</html>
